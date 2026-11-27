@@ -1,1 +1,98 @@
-
+.search{width:100%;padding:13px;border-radius:14px;border:1px solid #1e293b;background:#0f172a;color:#fff;font-size:14px;margin-bottom:14px;outline:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#0f172a;border-radius:18px;overflow:hidden;border:1px solid #1e293b}
+.cover{height:85px;display:flex;align-items:center;justify-content:center;font-size:38px}
+.info{padding:10px;background:#131c31}
+.info b{display:block;font-size:15px}
+.info span{font-size:11px;color:#7dd3fc}
+.pack{background:#0f172a;border:1px solid #1e293b;border-radius:18px;padding:14px 10px;text-align:center}
+.pbtn{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;padding:9px;border-radius:12px;font-weight:800;margin-top:8px}
+.back{background:#131c31;color:#fff;border:1px solid #1e293b;padding:9px 14px;border-radius:12px;margin-bottom:12px;font-weight:700}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0a0f1c;border-top:1px solid #1e293b;display:flex;padding:10px 0 18px}
+.nbtn{flex:1;text-align:center;color:#94a3b8;font-size:11px;font-weight:700}
+.nbtn span{display:block;font-size:20px;margin-bottom:2px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);align-items:flex-end;z-index:99}
+.mbox{background:#0f172a;width:100%;border-radius:22px 22px 0 0;padding:20px;border-top:1px solid #38bdf8}
+.inp{width:100%;padding:13px;border-radius:12px;border:1px solid #334155;background:#070b14;color:#fff;margin:10px 0 14px}
+.pay{width:100%;padding:14px;border-radius:14px;border:none;background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<div class="sea"><div class="sea-in"><div class="title">🌊 BlazeonShop</div><div class="sub">⚡ Моментальный донат • 500+ игр</div></div></div>
+<div id="mainView">
+  <input id="q" class="search" placeholder="🔍 Найти игру (Fortnite, CS2, Brawl Stars...)" oninput="doSearch()">
+  <div class="grid">
+    <div class="card" onclick="openG('Brawl Stars','💎')"><div class="cover" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">💎</div><div class="info"><b>Brawl Stars</b><span>Гемы • Pass</span></div></div>
+    <div class="card" onclick="openG('Fortnite','🪂')"><div class="cover" style="background:linear-gradient(135deg,#3b82f6,#7c3aed)">🪂</div><div class="info"><b>Fortnite</b><span>V-Bucks • Наборы</span></div></div>
+    <div class="card" onclick="openG('CS2','🔫')"><div class="cover" style="background:linear-gradient(135deg,#eab308,#b45309)">🔫</div><div class="info"><b>CS2</b><span>Prime • Скины</span></div></div>
+    <div class="card" onclick="openG('Roblox','🟥')"><div class="cover" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🟥</div><div class="info"><b>Roblox</b><span>Robux • Подарки</span></div></div>
+    <div class="card" onclick="openG('Co-op','🎮')"><div class="cover" style="background:linear-gradient(135deg,#10b981,#047857)">🎮</div><div class="info"><b>Co-op Игры</b><span>Steam • Ключи</span></div></div>
+    <div class="card" onclick="openG('Все','🔥')"><div class="cover" style="background:linear-gradient(135deg,#0284c7,#1d4ed8)">🔥</div><div class="info"><b>Все 500 игр</b><span>Полный каталог</span></div></div>
+  </div>
+</div>
+<div id="packsView" style="display:none">
+  <button class="back" onclick="goHome()">← Назад</button>
+  <h3 id="gTitle" style="margin-bottom:12px"></h3>
+  <div id="pGrid" class="grid"></div>
+</div>
+<div class="nav">
+  <div class="nbtn" onclick="goHome()"><span>🛍️</span>Магазин</div>
+  <div class="nbtn" onclick="openG('Все','🔥')"><span>🔥</span>Все игры</div>
+  <div class="nbtn" onclick="tg.openTelegramLink('https://t.me)"><span>💬</span>Поддержка</div>
+</div>
+<div id="modal" class="modal"><div class="mbox"><h3 id="mTitle"></h3><input id="tagInp" class="inp" placeholder="Введите ваш тег игрока / ID / Steam"><button id="payBtn" class="pay">Перейти к оплате</button><button onclick="modal.style.display='none'" style="width:100%;background:none;border:none;color:#64748b;padding:10px">Закрыть</button></div></div>
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+const URL="https://supabase.co";
+const KEY="ВСТАВЬТЕ_СЮДА_ВАШ_ANON_KEY";
+const ADMIN="ВАШ_ЮЗЕРНЕЙМ_БЕЗ_СОБАЧКИ";
+const db=supabase.createClient(URL,KEY);
+let items=[];db.from("lots").select("*").eq("status","active").then(r=>items=r.data||[]);
+function openG(g,ico){mainView.style.display="none";packsView.style.display="block";gTitle.innerText=ico+" "+g;draw(g==="Все"?items:items.filter(x=>x.game.toLowerCase().includes(g.toLowerCase())),ico)}
+function doSearch(){const v=q.value.trim().toLowerCase();if(!v)return goHome();mainView.style.display="none";packsView.style.display="block";gTitle.innerText="🔍 "+v;draw(items.filter(x=>x.game.toLowerCase().includes(v)||x.title.toLowerCase().includes(v)),"🎁")}
+function draw(list,ico){pGrid.innerHTML=list.length?list.map(p=>`<div class="pack" onclick='buy(${JSON.stringify(p)})'><div style="font-size:34px">${ico}</div><b>${p.title}</b><div class="pbtn">${p.price} ₴</div></div>`).join(""):"<p style='color:#94a3b8;grid-column:1/-1'>Товары скоро появятся!</p>"}
+function buy(p){mTitle.innerText=p.title+" — "+p.price+" ₴";modal.style.display="flex";payBtn.onclick=()=>{if(!tagInp.value.trim())return alert("Введите ID или тег!");tg.openTelegramLink(`https://t.me{ADMIN}?text=${encodeURIComponent(`Заказ: ${p.game} - ${p.title} (${p.price} грн)\nID: ${tagInp.value}`)}`)}}
+function goHome(){q.value="";packsView.style.display="none";mainView.style.display="block"}
+</script>
+</body>
+</html>
+<body>
+<div class="sea"><div class="sea-in"><div class="title">🌊 BlazeonShop</div><div class="sub">⚡ Моментальный донат • 500+ игр</div></div></div>
+<div id="mainView">
+  <input id="q" class="search" placeholder="🔍 Найти игру (Fortnite, CS2, Brawl Stars...)" oninput="doSearch()">
+  <div class="grid">
+    <div class="card" onclick="openG('Brawl Stars','💎')"><div class="cover" style="background:linear-gradient(135deg,#f59e0b,#ea580c)">💎</div><div class="info"><b>Brawl Stars</b><span>Гемы • Pass</span></div></div>
+    <div class="card" onclick="openG('Fortnite','🪂')"><div class="cover" style="background:linear-gradient(135deg,#3b82f6,#7c3aed)">🪂</div><div class="info"><b>Fortnite</b><span>V-Bucks • Наборы</span></div></div>
+    <div class="card" onclick="openG('CS2','🔫')"><div class="cover" style="background:linear-gradient(135deg,#eab308,#b45309)">🔫</div><div class="info"><b>CS2</b><span>Prime • Скины</span></div></div>
+    <div class="card" onclick="openG('Roblox','🟥')"><div class="cover" style="background:linear-gradient(135deg,#ef4444,#b91c1c)">🟥</div><div class="info"><b>Roblox</b><span>Robux • Подарки</span></div></div>
+    <div class="card" onclick="openG('Co-op','🎮')"><div class="cover" style="background:linear-gradient(135deg,#10b981,#047857)">🎮</div><div class="info"><b>Co-op Игры</b><span>Steam • Ключи</span></div></div>
+    <div class="card" onclick="openG('Все','🔥')"><div class="cover" style="background:linear-gradient(135deg,#0284c7,#1d4ed8)">🔥</div><div class="info"><b>Все 500 игр</b><span>Полный каталог</span></div></div>
+  </div>
+</div>
+<div id="packsView" style="display:none">
+  <button class="back" onclick="goHome()">← Назад</button>
+  <h3 id="gTitle" style="margin-bottom:12px"></h3>
+  <div id="pGrid" class="grid"></div>
+</div>
+<div class="nav">
+  <div class="nbtn" onclick="goHome()"><span>🛍️</span>Магазин</div>
+  <div class="nbtn" onclick="openG('Все','🔥')"><span>🔥</span>Все игры</div>
+  <div class="nbtn" onclick="tg.openTelegramLink('https://t.me)"><span>💬</span>Поддержка</div>
+</div>
+<div id="modal" class="modal"><div class="mbox"><h3 id="mTitle"></h3><input id="tagInp" class="inp" placeholder="Введите ваш тег игрока / ID / Steam"><button id="payBtn" class="pay">Перейти к оплате</button><button onclick="modal.style.display='none'" style="width:100%;background:none;border:none;color:#64748b;padding:10px">Закрыть</button></div></div>
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+const URL="https://supabase.co";
+const KEY="ВСТАВЬТЕ_СЮДА_ВАШ_ANON_KEY";
+const ADMIN="ВАШ_ЮЗЕРНЕЙМ_БЕЗ_СОБАЧКИ";
+const db=supabase.createClient(URL,KEY);
+let items=[];db.from("lots").select("*").eq("status","active").then(r=>items=r.data||[]);
+function openG(g,ico){mainView.style.display="none";packsView.style.display="block";gTitle.innerText=ico+" "+g;draw(g==="Все"?items:items.filter(x=>x.game.toLowerCase().includes(g.toLowerCase())),ico)}
+function doSearch(){const v=q.value.trim().toLowerCase();if(!v)return goHome();mainView.style.display="none";packsView.style.display="block";gTitle.innerText="🔍 "+v;draw(items.filter(x=>x.game.toLowerCase().includes(v)||x.title.toLowerCase().includes(v)),"🎁")}
+function draw(list,ico){pGrid.innerHTML=list.length?list.map(p=>`<div class="pack" onclick='buy(${JSON.stringify(p)})'><div style="font-size:34px">${ico}</div><b>${p.title}</b><div class="pbtn">${p.price} ₴</div></div>`).join(""):"<p style='color:#94a3b8;grid-column:1/-1'>Товары скоро появятся!</p>"}
+function buy(p){mTitle.innerText=p.title+" — "+p.price+" ₴";modal.style.display="flex";payBtn.onclick=()=>{if(!tagInp.value.trim())return alert("Введите ID или тег!");tg.openTelegramLink(`https://t.me{ADMIN}?text=${encodeURIComponent(`Заказ: ${p.game} - ${p.title} (${p.price} грн)\nID: ${tagInp.value}`)}`)}}
+function goHome(){q.value="";packsView.style.display="none";mainView.style.display="block"}
+</script>
+</body>
+</html>
+  
